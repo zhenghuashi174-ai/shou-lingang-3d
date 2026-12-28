@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上海海洋大学 · 临港校区三维漫游 · 试建版</title>
+<meta name="robots" content="noindex"><meta name="description" content="上海海洋大学临港校区三维漫游。个人试建作品，建筑外观和细节含推定。"><link rel="icon" href="data:,">
+<style>
+:root{font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;color:#163d42;--ink:#104547;--cream:#fffef9f2}
+body{margin:0;background:#edf1eb;overflow:hidden;user-select:none}*{box-sizing:border-box}
+button,select{font:inherit;cursor:pointer;color:inherit;border:0;background:transparent}
+button{transition:background .18s;border-radius:7px}button:hover,select:hover{background:#e2ece5}
+#stage{display:block;touch-action:none;width:100vw;height:100dvh;cursor:grab}#stage:active{cursor:grabbing}
+header{position:fixed;inset:24px 26px auto;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+#identity{display:flex;align-items:center;gap:12px}h1{font:600 20px/1.5 "Microsoft YaHei UI",sans-serif;margin:0;letter-spacing:.08em}
+#identity small{font:600 10px/1.6 Arial,sans-serif;letter-spacing:.2em;color:#46716e}
+#emblem{display:grid;place-items:center;width:45px;height:45px;background:#0a5053;color:#f5f9ed;border-radius:50%}
+nav,.panel{background:var(--cream);box-shadow:0 2px 15px #1a404117;border:1px solid #ffffffd1;backdrop-filter:blur(13px);border-radius:12px;pointer-events:auto}
+nav{padding:5px;display:flex;align-items:center;font-size:14px;gap:2px}nav button{padding:10px 15px;font-weight:600}button.on{background:var(--ink);color:white}
+.wseg{display:flex;align-items:center;gap:2px;margin-left:4px;padding-left:6px;border-left:1px solid #d5e2d9}.wseg button{transition:none;padding:7px 10px;font-size:12px;font-weight:600;border-radius:6px}
+.wseg button:focus:not(:focus-visible){outline:none}
+.wseg button:focus-visible{outline:2px solid #167270;outline-offset:2px}
+nav button svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px}
+#spots{padding:0 10px;width:150px;height:37px;border-radius:6px;border:1px solid #dde7de;margin:0 4px}
+#rail{display:flex;flex-direction:column;position:fixed;right:26px;top:44%;padding:5px}
+#rail button{font:21px/39px Arial;width:39px;height:39px;padding:0}
+#rail button:last-child{font:14px/38px sans-serif}
+#legend{position:fixed;bottom:24px;left:26px;font-size:12px;color:#3a5958;display:flex;flex-direction:column;gap:6px}
+#legend b{font-size:13px;color:var(--ink)}
+#hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);font-size:13px;padding:12px 18px;white-space:nowrap;pointer-events:none}
+#compass{position:fixed;right:23px;bottom:26px;text-align:center;width:52px;transform-origin:50% 59%;color:#114a50;font:bold 12px Arial}
+#compass svg{display:block;margin:3px auto}#loading{position:fixed;inset:0;background:#edf1eb;display:grid;place-content:center;text-align:center;z-index:10}
+#loading small{color:#567171;margin-top:16px}#loading[hidden],#detail[hidden]{display:none}
+#detail{position:fixed;top:100px;left:26px;padding:14px 17px;max-width:min(340px,85vw);border-left:4px solid #116a64}
+#detail strong{font-size:16px}#detail small{display:block;margin-top:7px;font-size:12px;color:#607778}
+#detail button{float:right;margin-left:18px}#loc{display:none}
+body:is(.walk,.zoom) #identity,body:is(.walk,.zoom) #legend{background:var(--cream);padding:9px 13px;border-radius:11px}
+body:is(.walk,.zoom) #compass{background:var(--cream);height:60px;width:60px;border-radius:50%;padding:4px;transform-origin:center}
+body.walk #compass{width:60px}body.walk #rail{display:none}
+@media(max-width:860px){header{inset:12px 12px auto;flex-wrap:wrap}h1{font-size:16px}#emblem{width:36px;height:36px}#rail{right:12px}#legend{bottom:68px;left:12px}#hint{bottom:14px;font-size:11px}nav button{padding:8px}#spots{width:118px}#detail{top:133px;left:12px}#compass{right:10px;bottom:72px}}
+body{overscroll-behavior:none}
+#loading{background:#d4e4f0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#loading img{display:block;width:min(100%,820px);height:min(50vh,52vw,460px);object-fit:contain;margin:5px auto 16px}
+#loading h1{font-size:clamp(20px,4vw,28px);letter-spacing:.06em}
+#loading p{font-size:13px;margin:7px 0 0;color:#496568}
+#loading #status{font-size:14px;white-space:pre-wrap;line-height:1.7;margin:12px 0;color:#244f52}
+#meter{width:min(65vw,280px);height:7px;appearance:none;border:none;background:#fff9;border-radius:9px;overflow:hidden;accent-color:#0a5053}
+#meter::-webkit-progress-bar{background:#fff8}
+#meter::-webkit-progress-value{background:#0a5053;border-radius:10px;transition:width .2s}
+#loading a{font-size:13px;color:var(--ink);text-underline-offset:4px}
+#retry{background:var(--ink);color:white;padding:10px 24px;margin-bottom:16px}
+#pad{display:none;position:fixed;left:22px;bottom:72px;width:108px;height:108px;touch-action:none;border-radius:50%;background:#fffef8aa;border:2px solid white;box-shadow:0 3px 20px #17333330}
+#knob{background:#104547e8;box-shadow:0 1px 6px #18383933;width:42px;height:42px;border-radius:50%;pointer-events:none}
+body.moving #pad{display:grid;place-items:center}
+body.dusk #identity,body.dusk #legend{border-radius:11px;background:var(--cream);padding:9px 13px}
+body.dusk #compass{background:var(--cream);border-radius:50%}
+#close{font-size:20px;line-height:1.2;min-width:30px}
+#detail{max-height:40vh;overflow:auto}
+#legend,#compass{pointer-events:none}
+#legend{max-width:30vw}
+@media (max-width:940px),(pointer:coarse){
+ nav,#rail,#detail,#pad,button,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ #pad{touch-action:none}
+ header{inset:12px 12px auto;flex-wrap:wrap;gap:10px}
+ #identity{gap:7px}#emblem{width:36px;height:36px}h1{font-size:16px}
+ #hint{font-size:12px;bottom:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:10px 12px}
+ #rail{top:50%;transform:translateY(-50%);right:10px;padding:2px}
+ #rail button{height:40px;width:38px}
+ #legend{font-size:11px;bottom:77px;left:12px;max-width:calc(100% - 98px);line-height:1.45}
+ #legend b{font-size:12px}
+ #compass{right:14px;bottom:77px}
+ body.moving #legend{display:none}
+ #detail{top:122px;left:12px}
+ nav button{padding:8px}
+ #spots{width:122px}
+}
+@media(max-width:680px){
+ header{flex-direction:column;align-items:flex-start}
+ nav{width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px;padding:4px}
+ nav button svg{display:none}
+ nav button{padding:0 9px;font-size:13px;min-height:38px}
+ #spots{width:100%;min-width:0;padding:0 5px;margin:0;font-size:13px}
+ .wseg{padding-left:4px;margin-left:2px;gap:0}
+ .wseg button{padding:0;width:clamp(28px,8.5vw,38px);font-size:13px}
+ #detail{top:137px;max-width:calc(100vw - 24px)}
+ #hint{max-width:96%;font-size:clamp(10px,3.2vw,13px)}
+ #legend{gap:2px}
+}
+@media(max-height:525px) and (orientation:landscape){
+ header{flex-direction:row;justify-content:flex-end;top:8px;right:10px}
+ #identity,#legend,#hint{display:none}
+ nav{width:min(100%,410px)}
+ #detail{top:65px;max-width:290px;font-size:12px}
+ #pad{bottom:14px;left:16px;width:96px;height:96px}
+ #compass{bottom:10px;right:10px;scale:.75}
+ #loading img{height:32vh;margin:6px auto}
+ #loading #status{font-size:12px;margin:8px 0}
+ #loading p{margin:0}
+}
+
+@media(max-width:680px) and (orientation:portrait){
+ #rail{top:auto;right:auto;bottom:clamp(125px,20vh,200px);left:50%;transform:translateX(-50%);flex-direction:row;padding:3px}
+ #rail button{width:44px;height:38px;line-height:38px}
+ #rail button:last-child{width:53px}
+ #identity,body:is(.walk,.zoom,.dusk) #identity{padding:5px 8px}
+ #legend{bottom:68px}
+ #compass{bottom:65px}
+}
+@media(max-width:680px) and (orientation:portrait) and (max-height:690px){
+ #rail{bottom:63px}
+ #legend{display:none}
+ #compass{scale:.72}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #rail{right:10px;display:flex;flex-direction:column;bottom:auto;top:49%;transform:translateY(-50%)}
+ body.walk #rail{display:none}
+}
+
+</style>
+<canvas id="stage" aria-label="临港校区可交互三维场景"></canvas>
+<header>
+<div id="identity"><span id="emblem"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2"><circle cx="21" cy="14" r="6" fill="#e5b674" stroke="none"/><path d="M6 19q7-5 14 0t14 0M6 24q7-5 14 0t14 0M9 29q5-4 11 0t11 0"/></svg></span>
+<div><h1>上海海洋大学</h1><small>临港校区　/　LINGANG</small></div></div>
+<nav><button id="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>鸟瞰</button>
+<button id="walk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="4" r="2"/><path d="M5 13l2-5 5-1 4 5h4M12 7l-2 7 5 3v5M10 14l-1 4-5 3"/></svg>步行</button><select aria-label="定位地点" id="spots"></select><span class="wseg" role="group" aria-label="天气时段"><button data-weather="day" class="on" title="晴朗日景 (I26 参考)">晴</button><button data-weather="dusk" title="晚霞暮色 (V04-F3 参考)">暮</button><button data-weather="overcast" title="江南阴天 (I05/I06 参考)">阴</button></span></nav>
+</header>
+<div id="detail" class="panel" hidden><button aria-label="关闭" id="close">×</button><strong id="name"></strong><small id="note"></small></div>
+<div id="rail" class="panel"><button id="plus" title="放大">+</button><button id="minus" title="缩小">−</button><button id="reset" title="回到全校视角">全校</button></div>
+<div id="legend"><b>全校外景　/　试建 01</b><span>2026.06 校图 · 体量与外观含推定</span></div>
+<div id="hint" class="panel"></div><div id="compass">N<svg width="26" height="40" viewBox="0 0 26 40"><path d="M13 0L3 37l10-8" fill="#104547"/><path d="M13 0l10 37-10-8" fill="#9db5a5"/></svg></div>
+<div id="pad" role="group" aria-label="步行摇杆"><div id="knob"></div></div>
+<div id="loading"><h1>上海海洋大学 · 临港校区</h1><p>三维漫游　/　个人试建作品</p><img src="overview.jpg" alt="临港校区全景" fetchpriority="high"><progress id="meter" value="0" max="1" aria-label="下载进度"></progress><small id="status" role="status">准备载入三维校园…</small><button id="retry" hidden onclick="location.reload()">重新加载</button><a href="overview.jpg" target="_blank" rel="noopener">查看校园全景图</a></div>
+<script src="campus.js" onerror="document.getElementById('status').textContent='脚本加载失败，请刷新重试';document.getElementById('retry').hidden=false"></script>
+</html>
